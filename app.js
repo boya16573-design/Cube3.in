@@ -121,9 +121,9 @@ async function home() {
   const q = h("input", {type:"search", placeholder:t("Search name, hospital or country"), "aria-label":"Search campaigns"});
   const cat = h("select", {"aria-label":"Category"}, h("option", {value:""}, t("All categories")), opts(CATS));
   const draw = () => {
-    const t = q.value.trim().toLowerCase();
+    const term = q.value.trim().toLowerCase();
     const hits = list.filter(c => (!cat.value || c.category === cat.value) &&
-      `${c.title} ${c.patient_name} ${c.hospital} ${c.country}`.toLowerCase().includes(t));
+      `${c.title} ${c.patient_name} ${c.hospital} ${c.country}`.toLowerCase().includes(term));
     grid.replaceChildren(...(hits.length ? hits.map(card) :
       [h("div", {class:"empty"}, list.length ? t("No campaigns match your search.") : t("No campaigns yet. Yours can be the first."))]));
   };
