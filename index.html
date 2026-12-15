@@ -1,155 +1,34 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WakaChat</title>
-<style>
-:root{--bg:#0a1230;--pn:#111c42;--cy:#22d3ee;--vi:#8b5cf6;--tx:#e6ecff;--mu:#8fa0cf}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px system-ui,sans-serif;height:100dvh;display:flex}
-button,input{font:inherit;color:inherit}
-input{background:var(--pn);border:1px solid #26356b;border-radius:12px;padding:10px 12px;width:100%}
-button{background:linear-gradient(135deg,var(--cy),var(--vi));border:0;border-radius:12px;padding:10px 14px;color:#06102a;font-weight:700;cursor:pointer}
-button.ghost{background:var(--pn);color:var(--tx);border:1px solid #26356b}
-#auth{margin:auto;width:min(360px,92vw);display:grid;gap:10px}
-#app{display:none;width:100%}
-#side{width:280px;background:var(--pn);padding:12px;display:flex;flex-direction:column;gap:8px;overflow:auto}
-#main{flex:1;display:flex;flex-direction:column;min-width:0}
-#msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
-.b{max-width:80%;padding:10px 14px;border-radius:18px;background:var(--pn);align-self:flex-start;cursor:pointer;word-break:break-word}
-.b.me{align-self:flex-end;background:#2a1f6b}
-.b .en{margin-top:6px;color:var(--cy);font-size:14px;border-top:1px solid #33468a;padding-top:6px}
-.b time{display:block;color:var(--mu);font-size:11px;margin-top:4px}
-.g{width:22px;height:22px;stroke:var(--cy);stroke-width:2;stroke-linecap:round;fill:none;vertical-align:middle}
-.g .f{stroke:var(--vi);stroke-width:1.2}.g .d{fill:var(--cy);stroke:none}
-.w{display:inline-flex;gap:1px;margin:2px 4px 2px 0}
-#bar{display:flex;gap:8px;padding:10px;background:var(--pn)}
-.row{padding:10px;border-radius:12px;cursor:pointer}.row.on{background:#26356b}
-#err{color:#ff8a8a;min-height:1.2em}
-@media(max-width:700px){#side{position:absolute;inset:0 30% 0 0;z-index:5;transform:translateX(-100%);transition:.2s}#side.open{transform:none}}
-</style></head><body>
-<div id="auth">
-  <h1 style="text-align:center">WakaChat</h1>
-  <input id="sbUrl" placeholder="Supabase URL (first run only)">
-  <input id="sbKey" placeholder="Supabase anon key (first run only)">
-  <input id="email" type="email" placeholder="Email">
-  <input id="user" placeholder="Username (sign-up only)">
-  <input id="pass" type="password" placeholder="Password (min 8)">
-  <button id="in">Log in</button><button id="up" class="ghost">Sign up</button><div id="err"></div>
-</div>
-<div id="app">
-  <aside id="side">
-    <b>Chats</b><div style="display:flex;gap:6px"><input id="dm" placeholder="Username"><button id="go">+</button></div>
-    <div id="list"></div>
-    <b style="margin-top:8px">Communities</b><div style="display:flex;gap:6px"><button class="ghost" id="cnew">Create</button><button class="ghost" id="cjoin">Join</button></div><div id="clist"></div>
-    <div style="margin-top:auto;display:grid;gap:6px">
-      <button class="ghost" id="mode">Mode: Words</button>
-      <label style="font-size:14px"><input type="checkbox" id="tr" checked style="width:auto"> Tap to translate</label>
-      <button class="ghost" id="out">Log out</button></div>
-  </aside>
-  <section id="main">
-    <div style="padding:10px;background:var(--pn)"><button class="ghost" id="menu">☰</button> <span id="title">Select a chat</span></div>
-    <div id="msgs"></div>
-    <form id="bar"><input id="txt" placeholder="Type in English…" autocomplete="off"><button>Send</button></form>
-  </section>
-</div>
+<title>Cube3 Care</title>
+<meta name="description" content="Raise funds for medical treatment from donors around the world. Campaigns are reviewed before they go live.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+<header>
+  <a class="brand" href="#/">Cube3 <b>Care</b></a>
+  <nav>
+    <a href="#/">Campaigns</a>
+    <a href="#/safety">Safety</a>
+    <a href="#/my">My campaigns</a>
+    <a href="#/admin" id="adminLink" hidden>Review</a>
+    <a href="#/login" id="authLink">Log in</a>
+    <a class="btn" href="#/start">Start a campaign</a>
+  </nav>
+</header>
+<div id="banner" hidden></div>
+<main id="view" tabindex="-1"></main>
+<footer>
+  <p>Cube3 Care reviews campaigns but cannot guarantee them. Give only what you are comfortable giving.</p>
+  <p><a href="#/terms">Terms and privacy</a> · <a href="#/safety">Safety</a></p>
+  <p id="contact"></p>
+</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>
-/* ===== Symbol engine (deterministic, identical for every user) =====
-   Glyph = subset of 12 grid edges encoded as a 12-bit code.
-   Letters: unique code per letter. Words: unique code per dictionary index
-   (frame added). Unknown words: spelled letter-by-letter (reversible, never random).
-   APPEND-ONLY: add new words to the END of WORDS so existing glyphs never change. */
-const WORDS=("the be to of and a in that have i it for not on with he as you do at this but his by from they we say her she or an will my one all would there their what so up out if about who get which go me when make can like time no just him know take people into year your good some could them see other than then now look only come its over think also back after use two how our work first well way even new want because any these give day most us is are was were am hello hi hey thanks please yes okay love friend home food water today tomorrow night morning where why need help fast safe good bad happy sad big small meet call send message later soon here there again always never maybe sorry welcome name city world life family school money car phone eat drink sleep run walk talk read write play watch listen feel find tell ask try leave keep let begin show hear mean move live believe bring happen must pay lose set sit stand turn start put seem next last long great little own old right big high different small large early young important few public bad same able").split(" ");
-const WI=Object.fromEntries(WORDS.map((w,i)=>[w,i]));
-const PTS=[[4,4],[12,4],[20,4],[4,12],[12,12],[20,12],[4,20],[12,20],[20,20]];
-const EDGES=[[0,1],[1,2],[3,4],[4,5],[6,7],[7,8],[0,3],[3,6],[1,4],[4,7],[2,5],[5,8]];
-const code=n=>((n*157+53)%4095)+1; // 157 coprime to 4095 -> injective
-function glyph(c,{frame,cap}={}){
-  let p=EDGES.map((e,i)=>c>>i&1?`<path d="M${PTS[e[0]]}L${PTS[e[1]]}"/>`:"").join("");
-  if(frame)p+='<rect class="f" x="1" y="1" width="22" height="22" rx="6"/>';
-  if(cap)p+='<circle class="d" cx="12" cy="1.8" r="1.4"/>';
-  return `<svg class="g" viewBox="0 0 24 24">${p}</svg>`}
-const letter=(ch,cap)=>glyph(code(ch.toLowerCase().charCodeAt(0)-97),{cap});
-const digit=d=>glyph(code(40+ +d),{frame:1});
-let MODE=localStorage.wcMode||"words";
-function toSymbols(text,mode=MODE){
-  return text.replace(/([A-Za-z']+)|(\d)|([\s\S])/g,(m,w,d,o)=>{
-    if(d)return digit(d); if(o)return o==="<"?"&lt;":o==">"?"&gt;":o==="&"?"&amp;":o;
-    const cap=w[0]!==w[0].toLowerCase(), lw=w.toLowerCase();
-    if(mode==="words"&&lw in WI)return `<span class="w">${glyph(code(100+WI[lw]),{frame:1,cap})}</span>`;
-    const clean=[...w].filter(c=>/[a-z]/i.test(c));
-    return `<span class="w">${clean.map((c,i)=>letter(c,cap&&i===0)).join("")}</span>`})}
-
-/* ===== App ===== */
-const $=id=>document.getElementById(id);let sb,me,cid,chan;
-const err=m=>$("err").textContent=m||"";
-function init(){
-  const u=localStorage.wcUrl,k=localStorage.wcKey;
-  if(u&&k){$("sbUrl").value=u;$("sbKey").value=k}
-  $("in").onclick=()=>login(false);$("up").onclick=()=>login(true)}
-async function login(signup){
-  try{err();
-    localStorage.wcUrl=$("sbUrl").value.trim();localStorage.wcKey=$("sbKey").value.trim();
-    sb=supabase.createClient(localStorage.wcUrl,localStorage.wcKey);
-    const email=$("email").value.trim(),password=$("pass").value;
-    if(password.length<8)return err("Password must be 8+ characters");
-    let r;
-    if(signup){const un=$("user").value.trim().toLowerCase();
-      if(!/^[a-z0-9_]{3,20}$/.test(un))return err("Username: 3-20 letters/numbers/_");
-      r=await sb.auth.signUp({email,password,options:{data:{username:un}}});
-      if(r.error)throw r.error;
-      if(!r.data.session)return err("Check your email to confirm, then log in.");
-      const p=await sb.from("profiles").insert({id:r.data.user.id,username:un});if(p.error)throw p.error}
-    else{r=await sb.auth.signInWithPassword({email,password});if(r.error)throw r.error}
-    me=r.data.user;start()}catch(e){err(e.message)}}
-async function start(){
-  $("auth").style.display="none";$("app").style.display="flex";
-  $("mode").textContent="Mode: "+MODE;$("mode").onclick=()=>{MODE=MODE==="words"?"letters":"words";localStorage.wcMode=MODE;
-    $("mode").textContent="Mode: "+MODE;cid&&open(cid,$("title").textContent,CH)};
-  $("menu").onclick=()=>$("side").classList.toggle("open");
-  $("out").onclick=async()=>{await sb.auth.signOut();location.reload()};
-  $("go").onclick=async()=>{const{data,error}=await sb.rpc("create_dm",{other:$("dm").value.trim()});
-    if(error)return alert(error.message);$("dm").value="";await list();open(data,"Chat")};
-  $("bar").onsubmit=send;$("cnew").onclick=cnew;$("cjoin").onclick=cjoin;await list();await comms()}
-async function list(){
-  const{data}=await sb.from("conversation_members").select("conversation_id").eq("user_id",me.id);
-  const L=$("list");L.innerHTML="";
-  for(const r of data||[]){
-    const{data:o}=await sb.from("conversation_members").select("profiles(username)").eq("conversation_id",r.conversation_id).neq("user_id",me.id).limit(1);
-    const name=o?.[0]?.profiles?.username||"group";
-    const d=document.createElement("div");d.className="row";d.textContent="@"+name;
-    d.onclick=()=>open(r.conversation_id,"@"+name);L.append(d)}}
-let CH=false;const NM={};
-async function uname(id){if(NM[id])return NM[id];const{data}=await sb.from("profiles").select("username").eq("id",id).single();return NM[id]=data?.username||"?"}
-async function comms(){
-  const{data}=await sb.from("community_members").select("role,communities(id,name,invite_code)").eq("user_id",me.id);
-  const L=$("clist");L.innerHTML="";
-  for(const r of data||[]){const c=r.communities;
-    const h=document.createElement("div");h.style.cssText="padding:8px 10px;font-weight:700";h.textContent="◆ "+c.name;L.append(h);
-    const{data:chs}=await sb.from("conversations").select("id,name").eq("community_id",c.id).order("created_at");
-    (chs||[]).forEach(x=>{const d=document.createElement("div");d.className="row";d.style.paddingLeft="22px";d.textContent="# "+x.name;d.onclick=()=>open(x.id,c.name+" · #"+x.name,true);L.append(d)});
-    if(r.role==="owner"){const i=document.createElement("div");i.className="row";i.style.cssText="padding-left:22px;color:var(--mu);font-size:13px";i.textContent="+ channel · invite: "+c.invite_code;
-      i.onclick=async()=>{const n=prompt("Channel name");if(!n)return;const{error}=await sb.rpc("create_channel",{cid:c.id,cname:n});if(error)alert(error.message);else comms()};L.append(i)}}}
-async function cnew(){const n=prompt("Community name");if(!n)return;const{error}=await sb.rpc("create_community",{cname:n});if(error)alert(error.message);else comms()}
-async function cjoin(){const n=prompt("Invite code");if(!n)return;const{error}=await sb.rpc("join_community",{code:n.trim()});if(error)alert(error.message);else comms()}
-async function open(id,title,ch){
-  CH=!!ch;cid=id;$("title").textContent=title;$("side").classList.remove("open");$("msgs").innerHTML="";
-  const{data,error}=await sb.from("messages").select("*,profiles(username)").eq("conversation_id",id).order("created_at").limit(100);
-  if(error)return alert(error.message);data.forEach(m=>show(m,m.profiles?.username));
-  chan&&sb.removeChannel(chan);
-  chan=sb.channel("m:"+id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:`conversation_id=eq.${id}`},
-    p=>{if(!document.getElementById("m"+p.new.id))uname(p.new.sender_id).then(n=>{if(!document.getElementById("m"+p.new.id))show(p.new,n)})}).subscribe()}
-function show(m,name){
-  const b=document.createElement("div");b.id="m"+m.id;b.className="b"+(m.sender_id===me.id?" me":"");
-  const sym=document.createElement("div");sym.innerHTML=toSymbols(m.body);
-  const t=document.createElement("time");t.textContent=new Date(m.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
-  if(CH&&name&&m.sender_id!==me.id){const a=document.createElement("b");a.textContent="@"+name;a.style.cssText="display:block;color:var(--vi);font-size:12px;margin-bottom:2px";b.append(a)}b.append(sym,t);
-  b.onclick=()=>{if(!$("tr").checked)return;const e=b.querySelector(".en");
-    if(e)return e.remove();const n=document.createElement("div");n.className="en";n.textContent=m.body;b.insertBefore(n,t)};
-  $("msgs").append(b);$("msgs").scrollTop=1e9}
-async function send(e){
-  e.preventDefault();const body=$("txt").value.trim();if(!body||!cid)return;
-  $("txt").value="";
-  const{data,error}=await sb.from("messages").insert({conversation_id:cid,body}).select().single();
-  if(error)return alert(error.message);show(data)}
-init();
-</script></body></html>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -3,12 +3,11 @@
 Static site (GitHub Pages) with a Supabase backend. Without keys it runs in preview mode with labelled examples.
 
 ## Go live
-1. Uploading `index.html` **replaces WakaChat** on cube3.in. Back it up first: create a branch such as `backup-wakachat` on GitHub.
+1. The old WakaChat site is saved on the `backup-wakachat` branch.
 2. In Supabase, open SQL Editor and run `schema_medical.sql`. Use a **new project**, so medical data is kept apart from chat data.
 3. In Supabase > Authentication > URL Configuration, set the Site URL to your site address.
 4. Put the project URL, anon key and a contact email in `config.js`. Never use the service_role key.
-5. Upload `index.html`, `style.css`, `app.js`, `config.js`, `schema_medical.sql` to the repo (Add file > Upload files).
-6. Sign up on the site, then run the last line of the SQL file with your email to become the reviewer.
+5. Sign up on the site, then run the last line of the SQL file with your email to become the reviewer.
 
 ## Reviewing a campaign
 The site will not approve a campaign until all three checks are ticked and a payment link is added.
