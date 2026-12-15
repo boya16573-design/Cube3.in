@@ -3,7 +3,7 @@
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
 a{color:var(--brand)}
 [hidden]{display:none!important}
-.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:9}
+.skip{position:absolute;top:0;inset-inline-start:8px;transform:translateY(-300%);background:#fff;padding:8px;z-index:9}.skip:focus{transform:none}
 header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--card);border-bottom:1px solid var(--line)}
 .brand{font-size:21px;text-decoration:none;color:var(--tx)}.brand b{color:var(--brand)}
 nav{display:flex;flex-wrap:wrap;gap:16px;align-items:center}nav a{text-decoration:none;color:var(--tx)}

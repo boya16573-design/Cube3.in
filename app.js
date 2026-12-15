@@ -8,11 +8,12 @@ let user = null, isAdmin = false, renderId = 0;
 
 // Languages. English text is the key; anything missing falls back to English.
 // Long legal pages stay in English. Have a native speaker review these translations.
-const LANGS = {en:"English", hi:"हिन्दी", te:"తెలుగు"};
+const LANGS = {en:"English", hi:"हिन्दी", te:"తెలుగు", ...(window.EXTRA_LANGS || {})};
 let LANG = "en";
 try { LANG = localStorage.careLang || "en"; } catch { /* storage unavailable */ }
 if (!LANGS[LANG]) LANG = "en";
 const T = {
+  ...(window.EXTRA_T || {}),
   hi: {
     "Campaigns":"अभियान","Safety":"सुरक्षा","My campaigns":"मेरे अभियान","Review":"समीक्षा","Log in":"लॉग इन","Account":"खाता",
     "Start a campaign":"अभियान शुरू करें",
@@ -51,6 +52,7 @@ const T = {
 const t = s => (T[LANG] && T[LANG][s]) || s;
 function applyStatic() {
   document.documentElement.lang = LANG;
+  document.documentElement.dir = ["ar", "ur"].includes(LANG) ? "rtl" : "ltr";
   document.querySelectorAll("[data-t]").forEach(el => { el.dataset.en ??= el.textContent; el.textContent = t(el.dataset.en); });
   const hasMe = document.getElementById("authLink");
   hasMe.textContent = t(user ? "Account" : "Log in");

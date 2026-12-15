@@ -20,5 +20,5 @@ The site will not approve a campaign until both checks are ticked.
 - The site does not collect or handle money. Make sure families and visitors understand that.
 - Set up your own email service (SMTP) in Supabase so sign-up emails arrive.
 - Have a lawyer review the terms (`#/terms`) and add your legal name, address and a complaints contact.
-- Have native speakers check the Hindi and Telugu text in `app.js`. The terms and safety pages are English only.
+- Have native speakers check the translations in `app.js` (Hindi, Telugu) and `lang.js` (12 more languages). They were written by an AI. The terms and safety pages are English only.
 - Read reports often, and act quickly on them.
