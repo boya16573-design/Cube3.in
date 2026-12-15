@@ -4,31 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cube3 Care</title>
-<meta name="description" content="Raise funds for medical treatment from donors around the world. Campaigns are reviewed before they go live.">
-<link rel="stylesheet" href="style.css?v=3">
+<meta property="og:title" content="Cube3 Care">
+<meta property="og:description" content="Verified medical stories from families around the world. Read, share and send messages of support.">
+<meta property="og:type" content="website">
+<meta name="description" content="Verified medical stories from families around the world. Campaigns are reviewed before they go live.">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <a class="skip" href="#view">Skip to content</a>
 <header>
   <a class="brand" href="#/">Cube3 <b>Care</b></a>
   <nav>
-    <a href="#/">Campaigns</a>
-    <a href="#/safety">Safety</a>
-    <a href="#/my">My campaigns</a>
-    <a href="#/admin" id="adminLink" hidden>Review</a>
+    <a href="#/" data-t>Campaigns</a>
+    <a href="#/safety" data-t>Safety</a>
+    <a href="#/my" data-t>My campaigns</a>
+    <a href="#/admin" id="adminLink" hidden data-t>Review</a>
     <a href="#/login" id="authLink">Log in</a>
-    <a class="btn" href="#/start">Start a campaign</a>
+    <select id="lang" aria-label="Language"></select>
+    <a class="btn" href="#/start" data-t>Start a campaign</a>
   </nav>
 </header>
 <div id="banner" hidden></div>
 <main id="view" tabindex="-1"></main>
 <footer>
-  <p>Cube3 Care reviews campaigns but cannot guarantee them. Give only what you are comfortable giving.</p>
-  <p><a href="#/terms">Terms and privacy</a> · <a href="#/safety">Safety</a></p>
+  <p data-t>Cube3 Care reviews campaigns but cannot guarantee them. Use your own judgement before helping anyone.</p>
+  <p><a href="#/terms" data-t>Terms and privacy</a> · <a href="#/safety" data-t>Safety</a></p>
   <p id="contact"></p>
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="config.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

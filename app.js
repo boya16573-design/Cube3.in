@@ -6,13 +6,63 @@ const CATS = ["Cancer","Heart","Kidney","Liver","Accident","Child health","Surge
 const CURS = ["INR","USD","EUR","GBP","AED","CAD","AUD","SGD","NGN","KES","BDT","PKR"];
 let user = null, isAdmin = false, renderId = 0;
 
-// Preview-mode placeholders. They are not real people and cannot receive money.
+// Languages. English text is the key; anything missing falls back to English.
+// Long legal pages stay in English. Have a native speaker review these translations.
+const LANGS = {en:"English", hi:"हिन्दी", te:"తెలుగు"};
+let LANG = "en";
+try { LANG = localStorage.careLang || "en"; } catch { /* storage unavailable */ }
+if (!LANGS[LANG]) LANG = "en";
+const T = {
+  hi: {
+    "Campaigns":"अभियान","Safety":"सुरक्षा","My campaigns":"मेरे अभियान","Review":"समीक्षा","Log in":"लॉग इन","Account":"खाता",
+    "Start a campaign":"अभियान शुरू करें",
+    "Help someone get the treatment they need":"किसी को ज़रूरी इलाज दिलाने में मदद करें",
+    "Families share their medical needs, we check the documents, and people anywhere in the world can help.":"परिवार अपनी चिकित्सा ज़रूरतें साझा करते हैं, हम दस्तावेज़ जाँचते हैं, और दुनिया भर के लोग मदद कर सकते हैं।",
+    "How we check campaigns":"हम अभियानों की जाँच कैसे करते हैं","Search name, hospital or country":"नाम, अस्पताल या देश खोजें",
+    "All categories":"सभी श्रेणियाँ","No campaigns match your search.":"आपकी खोज से कोई अभियान नहीं मिला।",
+    "No campaigns yet. Yours can be the first.":"अभी कोई अभियान नहीं है। पहला आपका हो सकता है।",
+    "Their story":"उनकी कहानी","Messages":"संदेश","Updates from the family":"परिवार की ओर से अपडेट","Share":"शेयर करें",
+    "Report this campaign":"इस अभियान की शिकायत करें","Post message":"संदेश भेजें","Your name":"आपका नाम","Message":"संदेश",
+    "Send report":"शिकायत भेजें","What our reviewer checked":"हमारे समीक्षक ने क्या जाँचा",
+    "Treatment confirmed with the hospital":"अस्पताल से इलाज की पुष्टि की गई","Family identity checked":"परिवार की पहचान जाँची गई",
+    "These checks lower the risk of fraud. They are not a guarantee.":"ये जाँचें धोखाधड़ी का जोखिम घटाती हैं, पर गारंटी नहीं हैं।",
+    "Never send money to anyone who asks in a message. This site does not collect money.":"संदेश में पैसे माँगने वाले किसी को भी पैसे न भेजें। यह साइट पैसे नहीं लेती।",
+    "Cube3 Care reviews campaigns but cannot guarantee them. Use your own judgement before helping anyone.":"Cube3 Care अभियानों की समीक्षा करता है, पर उनकी गारंटी नहीं दे सकता। किसी की मदद करने से पहले अपने विवेक का उपयोग करें।",
+    "Terms and privacy":"शर्तें और गोपनीयता","Post an update":"अपडेट डालें","estimated treatment cost":"अनुमानित इलाज खर्च"
+  },
+  te: {
+    "Campaigns":"ప్రచారాలు","Safety":"భద్రత","My campaigns":"నా ప్రచారాలు","Review":"సమీక్ష","Log in":"లాగిన్","Account":"ఖాతా",
+    "Start a campaign":"ప్రచారం ప్రారంభించండి",
+    "Help someone get the treatment they need":"అవసరమైన చికిత్స పొందడానికి ఎవరికైనా సహాయం చేయండి",
+    "Families share their medical needs, we check the documents, and people anywhere in the world can help.":"కుటుంబాలు తమ వైద్య అవసరాలను పంచుకుంటాయి, మేము పత్రాలను తనిఖీ చేస్తాము, ప్రపంచంలో ఎక్కడి వారైనా సహాయం చేయవచ్చు.",
+    "How we check campaigns":"మేము ప్రచారాలను ఎలా తనిఖీ చేస్తాము","Search name, hospital or country":"పేరు, ఆసుపత్రి లేదా దేశం వెతకండి",
+    "All categories":"అన్ని వర్గాలు","No campaigns match your search.":"మీ శోధనకు సరిపోయే ప్రచారాలు లేవు.",
+    "No campaigns yet. Yours can be the first.":"ఇంకా ప్రచారాలు లేవు. మొదటిది మీదే కావచ్చు.",
+    "Their story":"వారి కథ","Messages":"సందేశాలు","Updates from the family":"కుటుంబం నుండి అప్‌డేట్‌లు","Share":"షేర్ చేయండి",
+    "Report this campaign":"ఈ ప్రచారాన్ని నివేదించండి","Post message":"సందేశం పంపండి","Your name":"మీ పేరు","Message":"సందేశం",
+    "Send report":"నివేదిక పంపండి","What our reviewer checked":"మా సమీక్షకుడు తనిఖీ చేసినవి",
+    "Treatment confirmed with the hospital":"ఆసుపత్రితో చికిత్స నిర్ధారించబడింది","Family identity checked":"కుటుంబ గుర్తింపు తనిఖీ చేయబడింది",
+    "These checks lower the risk of fraud. They are not a guarantee.":"ఈ తనిఖీలు మోసం ప్రమాదాన్ని తగ్గిస్తాయి, కానీ హామీ కావు.",
+    "Never send money to anyone who asks in a message. This site does not collect money.":"సందేశంలో డబ్బు అడిగే ఎవరికీ డబ్బు పంపకండి. ఈ సైట్ డబ్బు స్వీకరించదు.",
+    "Cube3 Care reviews campaigns but cannot guarantee them. Use your own judgement before helping anyone.":"Cube3 Care ప్రచారాలను సమీక్షిస్తుంది, కానీ వాటికి హామీ ఇవ్వలేదు. ఎవరికైనా సహాయం చేసే ముందు మీ స్వంత విచక్షణను ఉపయోగించండి.",
+    "Terms and privacy":"నిబంధనలు మరియు గోప్యత","Post an update":"అప్‌డేట్ పోస్ట్ చేయండి","estimated treatment cost":"అంచనా చికిత్స ఖర్చు"
+  }
+};
+const t = s => (T[LANG] && T[LANG][s]) || s;
+function applyStatic() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll("[data-t]").forEach(el => { el.dataset.en ??= el.textContent; el.textContent = t(el.dataset.en); });
+  const hasMe = document.getElementById("authLink");
+  hasMe.textContent = t(user ? "Account" : "Log in");
+}
+
+// Preview-mode placeholders. They are not real people.
 const EXAMPLES = [
-  {id:"ex1",patient_name:"Example Patient A",title:"Example: heart surgery for a young child",category:"Child health",country:"India",hospital:"Example Hospital",currency:"INR",goal_amount:500000,raised_amount:175000},
-  {id:"ex2",patient_name:"Example Patient B",title:"Example: six months of dialysis treatment",category:"Kidney",country:"Kenya",hospital:"Example Clinic",currency:"KES",goal_amount:600000,raised_amount:90000},
-  {id:"ex3",patient_name:"Example Patient C",title:"Example: rehabilitation after a road accident",category:"Accident",country:"United Kingdom",hospital:"Example Centre",currency:"GBP",goal_amount:8000,raised_amount:5200}
+  {id:"ex1",patient_name:"Example Patient A",title:"Example: heart surgery for a young child",category:"Child health",country:"India",hospital:"Example Hospital",currency:"INR",goal_amount:500000},
+  {id:"ex2",patient_name:"Example Patient B",title:"Example: six months of dialysis treatment",category:"Kidney",country:"Kenya",hospital:"Example Clinic",currency:"KES",goal_amount:600000},
+  {id:"ex3",patient_name:"Example Patient C",title:"Example: rehabilitation after a road accident",category:"Accident",country:"United Kingdom",hospital:"Example Centre",currency:"GBP",goal_amount:8000}
 ].map(c => ({...c, status:"approved", example:true,
-  story:"This is example text that shows how a campaign page looks. It is not a real appeal. A real story explains the diagnosis, the treatment the doctors recommend, what it costs, and how the money will be used."}));
+  story:"This is example text that shows how a campaign page looks. It is not a real appeal. A real story explains the diagnosis, the treatment the doctors recommend, and what it costs."}));
 
 // All user content goes through textContent / text nodes, never innerHTML.
 function h(tag, attrs, ...kids) {
@@ -29,11 +79,7 @@ const money = (n, cur) => new Intl.NumberFormat(undefined, {style:"currency", cu
 const check = ({data, error}) => { if (error) throw error; return data; };
 const opts = list => list.map(v => h("option", {value:v}, v));
 
-function progress(c) {
-  return h("div", null,
-    h("progress", {max:c.goal_amount, value:Math.min(c.raised_amount, c.goal_amount), "aria-label":"Amount raised"}),
-    h("div", null, h("strong", null, money(c.raised_amount, c.currency)), " raised of " + money(c.goal_amount, c.currency)));
-}
+const costLine = c => h("div", null, h("strong", null, money(c.goal_amount, c.currency)), " " + t("estimated treatment cost"));
 
 function photo(c) {
   const box = h("div", {class:"photo"}, c.patient_name.replace(/^Example Patient /, "").charAt(0).toUpperCase());
@@ -48,7 +94,7 @@ const card = c => h("article", {class:"card"}, photo(c), h("div", {class:"body"}
   h("span", {class:"tag"}, c.example ? "Example, not a real appeal" : c.category),
   h("h3", null, h("a", {href:"#/c/" + c.id}, c.title)),
   h("div", {class:"meta"}, `${c.patient_name} · ${c.hospital}, ${c.country}`),
-  progress(c)));
+  costLine(c)));
 
 // Wraps a form submit: disables the button and shows errors under the form.
 function form(onSubmit, ...kids) {
@@ -72,19 +118,19 @@ async function home() {
     ? check(await sb.from("med_campaigns").select("*").eq("status", "approved").order("created_at", {ascending:false}).limit(200))
     : EXAMPLES;
   const grid = h("div", {class:"grid"});
-  const q = h("input", {type:"search", placeholder:"Search name, hospital or country", "aria-label":"Search campaigns"});
-  const cat = h("select", {"aria-label":"Category"}, h("option", {value:""}, "All categories"), opts(CATS));
+  const q = h("input", {type:"search", placeholder:t("Search name, hospital or country"), "aria-label":"Search campaigns"});
+  const cat = h("select", {"aria-label":"Category"}, h("option", {value:""}, t("All categories")), opts(CATS));
   const draw = () => {
     const t = q.value.trim().toLowerCase();
     const hits = list.filter(c => (!cat.value || c.category === cat.value) &&
       `${c.title} ${c.patient_name} ${c.hospital} ${c.country}`.toLowerCase().includes(t));
     grid.replaceChildren(...(hits.length ? hits.map(card) :
-      [h("div", {class:"empty"}, list.length ? "No campaigns match your search." : "No campaigns yet. Yours can be the first.")]));
+      [h("div", {class:"empty"}, list.length ? t("No campaigns match your search.") : t("No campaigns yet. Yours can be the first."))]));
   };
   q.addEventListener("input", draw); cat.addEventListener("change", draw); draw();
-  return [h("h1", null, "Help someone get the treatment they need"),
-    h("p", {class:"lead"}, "Families share their medical needs, we check the documents, and people anywhere in the world can give."),
-    h("div", {class:"row"}, h("a", {class:"btn", href:"#/start"}, "Start a campaign"), h("a", {class:"btn alt", href:"#/safety"}, "How we check campaigns")),
+  return [h("h1", null, t("Help someone get the treatment they need")),
+    h("p", {class:"lead"}, t("Families share their medical needs, we check the documents, and people anywhere in the world can help.")),
+    h("div", {class:"row"}, h("a", {class:"btn", href:"#/start"}, t("Start a campaign")), h("a", {class:"btn alt", href:"#/safety"}, t("How we check campaigns"))),
     h("div", {class:"filters"}, q, cat), grid];
 }
 
@@ -93,7 +139,7 @@ const hasContacts = t => /@|https?:\/\/|www\.|wa\.me|t\.me\/|(\d[ ().-]*){9,}/i.
 const NO_CONTACTS = "Please remove phone numbers, emails, UPI IDs and links.";
 
 async function messages(c) {
-  if (!LIVE) return h("section", null, h("h2", null, "Messages"), h("p", {class:"meta"}, "Supporters and the family can talk here once the site is connected."));
+  if (!LIVE) return h("section", null, h("h2", null, t("Messages")), h("p", {class:"meta"}, "Supporters and the family can talk here once the site is connected."));
   const list = check(await sb.from("med_messages").select("*").eq("campaign_id", c.id).order("created_at", {ascending:false}).limit(100));
   const item = m => h("li", {class:"message"},
     h("strong", null, m.display_name), " ",
@@ -104,41 +150,48 @@ async function messages(c) {
       try { check(await sb.from("med_messages").delete().eq("id", m.id)); render(); } catch (e) { alert(e.message); }
     }}, "Delete") : null);
   let write = null;
-  if (c.status === "approved") write = !user ? h("p", null, h("a", {href:"#/login"}, "Log in"), " to leave a message.")
+  if (c.status === "approved") write = !user ? h("p", null, h("a", {href:"#/login"}, t("Log in")), " to leave a message.")
     : form(async f => {
       const display_name = f.display_name.value.trim(), body = f.body.value.trim();
       if (hasContacts(display_name) || hasContacts(body)) throw new Error(NO_CONTACTS);
       check(await sb.from("med_messages").insert({campaign_id:c.id, display_name, body}));
       render();
-    }, field("Your name", h("input", {name:"display_name", required:true, minlength:2, maxlength:40}), "shown publicly"),
-      field("Message", h("textarea", {name:"body", required:true, maxlength:500}), "encouragement, questions or updates"),
-      h("div", {class:"row"}, h("button", null, "Post message")));
-  return h("section", null, h("h2", null, "Messages"),
-    h("p", {class:"warn"}, "Never pay anyone who asks in a message. Use only the Donate button."),
+    }, field(t("Your name"), h("input", {name:"display_name", required:true, minlength:2, maxlength:40}), "shown publicly"),
+      field(t("Message"), h("textarea", {name:"body", required:true, maxlength:500}), "encouragement or questions"),
+      h("div", {class:"row"}, h("button", null, t("Post message"))));
+  return h("section", null, h("h2", null, t("Messages")),
+    h("p", {class:"warn"}, t("Never send money to anyone who asks in a message. This site does not collect money.")),
     write, list.length ? h("ul", {class:"messages"}, list.map(item)) : h("p", {class:"meta"}, "No messages yet."));
-}
-
-// Donating takes a second step that shows where the money page is.
-function donateBox(c) {
-  const host = new URL(c.donate_url).hostname;
-  const go = h("a", {class:"btn", target:"_blank", rel:"noopener noreferrer", "aria-disabled":"true"}, "Continue to payment");
-  const agree = h("input", {type:"checkbox", onchange: () => {
-    if (agree.checked) { go.setAttribute("href", c.donate_url); go.removeAttribute("aria-disabled"); }
-    else { go.removeAttribute("href"); go.setAttribute("aria-disabled", "true"); }
-  }});
-  return h("details", {class:"donate"}, h("summary", {class:"btn"}, "Donate"),
-    h("p", null, "You will pay on ", h("strong", null, host), ". Check that the address and the payee name match before paying."),
-    h("p", {class:"meta"}, "Never share an OTP, PIN or password with anyone."),
-    h("label", {class:"check"}, agree, h("span", null, "I have read the ", h("a", {href:"#/terms"}, "terms"), " and understand that I give at my own risk.")),
-    go);
 }
 
 function checks(c) {
   if (c.example || !["approved","closed"].includes(c.status)) return null;
-  const rows = [[c.checked_hospital, "Treatment confirmed with the hospital"], [c.checked_identity, "Family identity checked"], [c.checked_payment, "Payment link checked"]];
-  return h("div", null, h("h3", null, "What our reviewer checked"),
-    h("ul", null, rows.filter(r => r[0]).map(r => h("li", null, r[1]))),
-    h("p", {class:"meta"}, "These checks lower the risk of fraud. They are not a guarantee."));
+  const rows = [[c.checked_hospital, "Treatment confirmed with the hospital"], [c.checked_identity, "Family identity checked"]];
+  return h("div", null, h("h3", null, t("What our reviewer checked")),
+    h("ul", null, rows.filter(r => r[0]).map(r => h("li", null, t(r[1])))),
+    h("p", {class:"meta"}, t("These checks lower the risk of fraud. They are not a guarantee.")));
+}
+
+// Progress updates from the family. Only the family or a reviewer can post.
+async function updates(c) {
+  if (!LIVE || c.example) return null;
+  const list = check(await sb.from("med_updates").select("*").eq("campaign_id", c.id).order("created_at", {ascending:false}).limit(50));
+  const mayPost = c.status === "approved" && user && (c.owner_id === user.id || isAdmin);
+  if (!list.length && !mayPost) return null;
+  return h("section", null, h("h2", null, t("Updates from the family")),
+    mayPost ? form(async f => {
+      const body = f.body.value.trim();
+      if (hasContacts(body)) throw new Error(NO_CONTACTS);
+      check(await sb.from("med_updates").insert({campaign_id:c.id, body}));
+      render();
+    }, field(t("Post an update"), h("textarea", {name:"body", required:true, maxlength:2000}), "for example: surgery done, discharged, next steps"),
+      h("div", {class:"row"}, h("button", null, t("Post an update")))) : null,
+    h("ul", {class:"messages"}, list.map(u => h("li", {class:"message"},
+      h("span", {class:"meta"}, new Date(u.created_at).toLocaleDateString()),
+      h("div", {class:"story"}, u.body),
+      isAdmin ? h("button", {class:"danger small", type:"button", onclick: async () => {
+        try { check(await sb.from("med_updates").delete().eq("id", u.id)); render(); } catch (e) { alert(e.message); }
+      }}, "Delete") : null))));
 }
 
 async function detail(id) {
@@ -151,26 +204,24 @@ async function detail(id) {
       if (navigator.share) await navigator.share({title:c.title, url:location.href});
       else { await navigator.clipboard.writeText(location.href); share.textContent = "Link copied"; }
     } catch { /* share sheet closed */ }
-  }}, "Share");
+  }}, t("Share"));
   const whatsapp = h("a", {class:"btn alt", target:"_blank", rel:"noopener noreferrer",
     href:"https://wa.me/?text=" + encodeURIComponent(c.title + " " + location.href)}, "WhatsApp");
-  const donate = c.status === "approved" && /^https:\/\//.test(c.donate_url || "")
-    ? donateBox(c)
-    : h("button", {disabled:true, type:"button"}, c.example ? "Donations off in preview" : c.status === "closed" ? "Campaign closed" : "Donations not open yet");
-  const report = LIVE && c.status === "approved" ? h("details", null, h("summary", null, "Report this campaign"),
+  const report = LIVE && c.status === "approved" ? h("details", null, h("summary", null, t("Report this campaign")),
     form(async (f, _, msg) => {
       check(await sb.from("med_reports").insert({campaign_id:c.id, reason:f.reason.value.trim()}));
       f.reset(); msg.textContent = "Thank you. We will look into it.";
     }, field("What looks wrong?", h("textarea", {name:"reason", required:true, minlength:10, maxlength:1000})),
-      h("div", {class:"row"}, h("button", {class:"danger"}, "Send report")))) : null;
+      h("div", {class:"row"}, h("button", {class:"danger"}, t("Send report"))))) : null;
   return [h("div", {class:"two"},
     h("div", null,
       h("span", {class:"tag " + c.status}, c.example ? "Example, not a real appeal" : c.status === "approved" ? c.category : c.status),
       h("h1", null, c.title),
       h("p", {class:"meta"}, `For ${c.patient_name} · ${c.hospital}, ${c.country}`),
-      photo(c), h("h2", null, "Their story"), h("p", {class:"story"}, c.story), await messages(c), report),
-    h("aside", {class:"panel"}, progress(c), h("div", {class:"row"}, donate, share, c.example ? null : whatsapp), checks(c),
-      h("p", {class:"meta"}, "Payments happen on a separate, secure payment page. The raised total is updated by our team and may lag behind.")))];
+      photo(c), h("h2", null, t("Their story")), h("p", {class:"story"}, c.story),
+      await updates(c), await messages(c), report),
+    h("aside", {class:"panel"}, costLine(c), h("div", {class:"row"}, share, c.example ? null : whatsapp), checks(c),
+      h("p", {class:"warn"}, t("Never send money to anyone who asks in a message. This site does not collect money."))))];
 }
 
 function login() {
@@ -191,6 +242,10 @@ function login() {
     h("div", {class:"row"}, h("button", {value:"in"}, "Log in"), h("button", {value:"up", class:"alt"}, "Sign up")))];
 }
 
+async function sha256(file) {
+  const b = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
 const ext = file => ({"application/pdf":"pdf","image/jpeg":"jpg","image/png":"png","image/webp":"webp"})[file.type];
 async function upload(bucket, path, file, maxMB) {
   if (!ext(file)) throw new Error(file.name + ": this file type is not accepted.");
@@ -203,7 +258,7 @@ function start() {
   if (!user) return [needLogin()];
   const input = (name, attrs) => h("input", {name, required:true, ...attrs});
   return [h("h1", null, "Start a campaign"),
-    h("p", {class:"lead"}, "Our team checks every campaign before it appears. Documents you upload are seen only by you and our reviewers."),
+    h("p", {class:"lead"}, "Our team checks every campaign before it appears. This site does not collect money. Documents you upload are seen only by you and our reviewers."),
     form(async f => {
       const docs = [...f.docs.files], pic = f.photo.files[0];
       if (hasContacts(f.title.value) || hasContacts(f.story.value)) throw new Error(NO_CONTACTS);
@@ -221,6 +276,12 @@ function start() {
         category:f.category.value, country:f.country.value.trim(), hospital:f.hospital.value.trim(),
         currency:f.currency.value, goal_amount:Number(f.goal_amount.value)
       }));
+      try {  // fingerprints let reviewers spot reused files; never block the submission
+        const rows = [];
+        for (const [file, kind] of [...docs.map(d => [d, "doc"]), ...(pic ? [[pic, "photo"]] : [])])
+          rows.push({campaign_id:id, sha256:await sha256(file), kind});
+        check(await sb.from("med_file_hashes").insert(rows));
+      } catch { /* ignore */ }
       location.hash = "#/my";
     },
     field("Patient name", input("patient_name", {minlength:2, maxlength:80})),
@@ -230,7 +291,7 @@ function start() {
     field("Country", input("country", {minlength:2, maxlength:60})),
     field("Hospital", input("hospital", {minlength:2, maxlength:120})),
     field("Currency", h("select", {name:"currency"}, opts(CURS))),
-    field("Amount needed", input("goal_amount", {type:"number", min:1, step:1})),
+    field("Estimated treatment cost", input("goal_amount", {type:"number", min:1, step:1})),
     field("Photo", h("input", {name:"photo", type:"file", accept:"image/jpeg,image/png,image/webp"}), "optional, shown publicly, up to 3 MB"),
     field("Medical documents", h("input", {name:"docs", type:"file", multiple:true, required:true, accept:"application/pdf,image/jpeg,image/png"}), "doctor's letter and cost estimate; private; up to 5 files, 5 MB each"),
     h("label", {class:"check"}, h("input", {type:"checkbox", name:"consent", required:true}),
@@ -247,7 +308,7 @@ async function mine() {
     h("span", {class:"tag " + c.status}, c.status),
     h("h3", null, h("a", {href:"#/c/" + c.id}, c.title)),
     c.review_note ? h("p", null, "Reviewer: " + c.review_note) : null,
-    progress(c),
+    costLine(c),
     ["pending","rejected"].includes(c.status) ? h("button", {class:"danger", type:"button", onclick: async () => {
       if (!confirm("Delete this campaign and its files?")) return;
       try {
@@ -262,7 +323,7 @@ async function mine() {
     : h("div", {class:"empty"}, h("p", null, "You have not started a campaign."), h("a", {class:"btn", href:"#/start"}, "Start one"))];
 }
 
-function reviewCard(c, reports) {
+function reviewCard(c, reports, dupes, titles) {
   const docs = h("div", {class:"row"});
   const showDocs = h("button", {type:"button", class:"alt", onclick: async () => {
     try {
@@ -278,66 +339,81 @@ function reviewCard(c, reports) {
   return h("article", {class:"panel"},
     h("span", {class:"tag " + c.status}, c.status),
     h("h3", null, h("a", {href:"#/c/" + c.id}, c.title)),
-    h("p", {class:"meta"}, `${c.patient_name} · ${c.hospital}, ${c.country} · needs ${money(c.goal_amount, c.currency)}`),
+    h("p", {class:"meta"}, `${c.patient_name} · ${c.hospital}, ${c.country} · cost ${money(c.goal_amount, c.currency)}`),
+    dupes.length ? h("p", {class:"warn"}, "Warning: the same file was also uploaded for: " + dupes.map(id => titles[id] || id).join("; ")) : null,
     reports.map(r => h("p", {class:"msg"}, "Report: " + r.reason)),
     h("details", null, h("summary", null, "Read story"), h("p", {class:"story"}, c.story)),
     showDocs, docs,
     form(async (f, _, msg) => {
-      const status = f.status.value, url = f.donate_url.value.trim();
-      const done = {checked_hospital:f.hospital_ok.checked, checked_identity:f.identity_ok.checked, checked_payment:f.payment_ok.checked};
-      if (status === "approved" && !url.startsWith("https://")) throw new Error("Add an https payment link before approving.");
-      if (status === "approved" && !Object.values(done).every(Boolean)) throw new Error("Complete all three checks before approving.");
-      check(await sb.from("med_campaigns").update({status, ...done, donate_url:url || null,
-        raised_amount:Number(f.raised.value), review_note:f.note.value.trim() || null}).eq("id", c.id).select().single());
+      const status = f.status.value;
+      const done = {checked_hospital:f.hospital_ok.checked, checked_identity:f.identity_ok.checked};
+      if (status === "approved" && !Object.values(done).every(Boolean)) throw new Error("Complete both checks before approving.");
+      check(await sb.from("med_campaigns").update({status, ...done, review_note:f.note.value.trim() || null}).eq("id", c.id).select().single());
       msg.textContent = "Saved.";
+      updateBadge();
     },
     [["hospital_ok", c.checked_hospital, "I phoned the hospital on a number I found myself; patient, treatment and cost match"],
-     ["identity_ok", c.checked_identity, "I checked the family's ID and their link to the patient"],
-     ["payment_ok", c.checked_payment, "I checked the payment link pays the hospital or this family"]
+     ["identity_ok", c.checked_identity, "I checked the family's ID and their link to the patient"]
     ].map(([name, on, label]) => h("label", {class:"check"}, h("input", {type:"checkbox", name, checked:on}), label)),
     h("details", null, h("summary", null, "Warning signs of fraud"), h("ul", null,
       ["Documents look edited, or dates and names do not match", "The hospital has no record of the patient", "Photo or story appears elsewhere online",
-       "Payment goes to an unrelated person", "Pressure to approve urgently"].map(x => h("li", null, x)))),
+       "The same file appears on another campaign", "Pressure to approve urgently"].map(x => h("li", null, x)))),
     field("Status", h("select", {name:"status"}, ["pending","approved","rejected","closed"].map(s => h("option", {value:s, selected:s === c.status}, s)))),
-    field("Payment link", h("input", {name:"donate_url", type:"url", value:c.donate_url || ""}), "one you checked pays the hospital or verified family"),
-    field("Verified amount raised", h("input", {name:"raised", type:"number", min:0, step:"0.01", required:true, value:c.raised_amount})),
     field("Note to the family", h("input", {name:"note", maxlength:500, value:c.review_note || ""}), "visible on their campaign record"),
     h("div", {class:"row"}, h("button", null, "Save"))));
+}
+
+async function updateBadge() {
+  const link = document.getElementById("adminLink");
+  link.hidden = !isAdmin;
+  if (!isAdmin) return;
+  const [p, r] = await Promise.all([
+    sb.from("med_campaigns").select("id", {count:"exact", head:true}).eq("status", "pending"),
+    sb.from("med_reports").select("id", {count:"exact", head:true})]);
+  const n = (p.count || 0) + (r.count || 0);
+  link.textContent = t("Review") + (n ? ` (${n})` : "");
 }
 
 async function admin() {
   if (!isAdmin) return [h("h1", null, "Reviewers only")];
   const list = check(await sb.from("med_campaigns").select("*").order("created_at", {ascending:false}).limit(200));
   const reports = check(await sb.from("med_reports").select("*"));
+  const hashes = check(await sb.from("med_file_hashes").select("campaign_id,sha256"));
+  const audit = check(await sb.from("med_audit").select("*").order("created_at", {ascending:false}).limit(50));
+  const titles = Object.fromEntries(list.map(c => [c.id, c.title]));
+  const byHash = {};
+  for (const x of hashes) (byHash[x.sha256] ??= new Set()).add(x.campaign_id);
+  const dupesOf = id => [...new Set(hashes.filter(x => x.campaign_id === id).flatMap(x => [...byHash[x.sha256]]).filter(o => o !== id))];
   const rank = {pending:0, approved:1, rejected:2, closed:3};
   list.sort((a, b) => rank[a.status] - rank[b.status]);
   return [h("h1", null, "Review campaigns"), h("div", {class:"grid"},
-    list.map(c => reviewCard(c, reports.filter(r => r.campaign_id === c.id))))];
+    list.map(c => reviewCard(c, reports.filter(r => r.campaign_id === c.id), dupesOf(c.id), titles))),
+    h("h2", null, "Decision log"),
+    audit.length ? h("ul", null, audit.map(e => h("li", null,
+      `${new Date(e.created_at).toLocaleString()} · ${titles[e.campaign_id] || e.campaign_id} · ${e.old_status} to ${e.new_status} · hospital ${e.hospital_checked ? "checked" : "not checked"}, identity ${e.identity_checked ? "checked" : "not checked"} · by ${String(e.admin_id).slice(0, 8)}`)))
+      : h("p", {class:"meta"}, "No decisions yet.")];
 }
 
 const section = (t, ...items) => [h("h2", null, t), h("ul", null, items.map(i => h("li", null, i)))];
 function terms() {
-  return [h("h1", null, "Terms and privacy"),
+  return [h("h1", null, t("Terms and privacy")),
     h("p", {class:"meta"}, "Last updated 15 December 2026. By using this site you accept these terms."),
     section("What we are",
-      "Cube3 Care is a platform where users publish medical fundraising campaigns. We are not a charity, hospital, bank or payment company.",
-      "Campaign stories, documents and messages come from users, who are responsible for them."),
+      "Cube3 Care is a platform where users publish medical stories and messages. We are not a charity, hospital, bank or payment company.",
+      "Stories, documents, updates and messages come from users, who are responsible for them.",
+      "Cube3 Care does not collect, hold or send money, and does not ask anyone for money."),
     section("Fraud and responsibility",
       "Reviewers make limited checks. We do not guarantee that any campaign, user or document is true or genuine.",
-      "You donate voluntarily and at your own risk. Decide for yourself before giving.",
-      "To the fullest extent the law allows, Cube3 Care is not responsible for loss caused by false, fraudulent or fake campaigns, users or messages.",
+      "If you choose to help someone, you do so voluntarily, outside this site, and at your own risk.",
+      "To the fullest extent the law allows, Cube3 Care is not responsible for loss caused by false, fraudulent or fake campaigns, users or messages, or by anything that happens outside this site.",
       "These terms do not remove any right or duty that cannot be excluded by law."),
-    section("Donations and refunds",
-      "Payments are handled by third-party payment pages under their own terms.",
-      "We do not hold your money and cannot promise refunds. Contact the payment provider or your bank quickly if you suspect fraud.",
-      "Donations are not tax deductible unless the recipient gives you a valid receipt saying so."),
     section("Rules for users",
       "Give true information and have permission to share the patient's details.",
       "Do not ask for or send money through messages, or post contact details.",
       "We may remove content, close campaigns, and report suspected fraud to the police or other authorities."),
     section("Privacy",
-      "We store your email, campaign details, documents, messages and reports to run and review the site.",
-      "Stories, approved photos and messages are public. Documents are visible to you and reviewers.",
+      "We store your email, campaign details, documents, file fingerprints, messages and reports to run and review the site, and a log of reviewer decisions.",
+      "Stories, approved photos, updates and messages are public. Documents are visible to you and reviewers.",
       "Supabase hosts our data. Contact us to see, correct or delete your data.")];
 }
 
@@ -345,11 +421,12 @@ function safety() {
   return [h("h1", null, "Safety and trust"),
     section("How a campaign is checked",
       "The family uploads a doctor's letter and a cost estimate.",
-      "A reviewer should confirm these directly with the hospital, using a phone number they find themselves.",
-      "A donation button appears only after approval, with a payment link added by a reviewer."),
-    section("Before you give",
-      "Read the story and check the hospital.",
-      "Never send money to a private number or account that someone messages to you.",
+      "A reviewer confirms these with the hospital, using a phone number they find themselves, and checks the family's identity.",
+      "Reviewers are warned when the same file appears on more than one campaign.",
+      "A campaign appears on the site only after both checks are done."),
+    section("Before you help anyone",
+      "Read the story and the family's updates, and check the hospital.",
+      "Never send money to a private number or account that someone messages to you. This site never asks for money.",
       "Report anything that looks wrong using the link on the campaign page."),
     section("If you think you were cheated",
       "Contact your bank or payment provider at once.",
@@ -375,15 +452,15 @@ async function render() {
 async function setUser(u) {
   user = u || null; isAdmin = false;
   if (user) isAdmin = (await sb.rpc("is_med_admin")).data === true;
-  document.getElementById("authLink").textContent = user ? "Account" : "Log in";
-  document.getElementById("adminLink").hidden = !isAdmin;
+  applyStatic();
+  await updateBadge();
 }
 
 (async function boot() {
   if (CFG.contactEmail) document.getElementById("contact").append("Contact: ", h("a", {href:"mailto:" + CFG.contactEmail}, CFG.contactEmail));
   if (!LIVE) {
     const b = document.getElementById("banner");
-    b.hidden = false; b.textContent = "Preview mode: these are example campaigns, not real people. No money can be donated.";
+    b.hidden = false; b.textContent = "Preview mode: these are example campaigns, not real people.";
   } else {
     await setUser((await sb.auth.getSession()).data.session?.user);
     // Deferred: calling Supabase inside this callback can deadlock the client.
@@ -392,6 +469,14 @@ async function setUser(u) {
       await setUser(s?.user); render();
     }, 0));
   }
+  const sel = document.getElementById("lang");
+  sel.append(...Object.entries(LANGS).map(([k, v]) => h("option", {value:k, selected:k === LANG}, v)));
+  sel.addEventListener("change", () => {
+    LANG = sel.value;
+    try { localStorage.careLang = LANG; } catch { /* storage unavailable */ }
+    applyStatic(); if (LIVE) updateBadge(); render();
+  });
+  applyStatic();
   addEventListener("hashchange", () => { render(); scrollTo(0, 0); });
   render();
 })();

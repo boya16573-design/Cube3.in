@@ -4,20 +4,21 @@ Static site (GitHub Pages) with a Supabase backend. Without keys it runs in prev
 
 ## Go live
 1. The old WakaChat site is saved on the `backup-wakachat` branch.
-2. In Supabase, open SQL Editor and run `schema_medical.sql`. Use a **new project**, so medical data is kept apart from chat data.
+2. In Supabase, open SQL Editor and run `schema_medical.sql`, then `schema_update1.sql` (in that order, once each). Use a **new project**, so medical data is kept apart from chat data.
 3. In Supabase > Authentication > URL Configuration, set the Site URL to your site address.
 4. Put the project URL, anon key and a contact email in `config.js`. Never use the service_role key.
 5. Sign up on the site, then run the last line of the SQL file with your email to become the reviewer.
 
 ## Reviewing a campaign
-The site will not approve a campaign until all three checks are ticked and a payment link is added.
+The site will not approve a campaign until both checks are ticked.
 - Phone the hospital using a number you found yourself, and confirm patient, treatment and cost.
 - Check the family's identity.
-- Prefer a payment link that pays the hospital directly.
-- Update "raised" only from payments you can see.
+- If a campaign shows a "same file" warning, compare it with the other campaign before approving.
+- The Review link shows how many campaigns and reports need attention. The decision log at the bottom records who changed what.
 
-## Before taking real money
-- This site does not process payments. Each approved campaign links to a payment page you supply.
-- Get legal advice. In India, foreign donations are restricted under FCRA, payment gateways have their own crowdfunding rules, and health data falls under data protection law. Other countries have their own rules.
-- Have a lawyer review the terms and privacy page (`#/terms`). A disclaimer does not remove every responsibility, especially if you are careless about reviews or reports. Add your legal name, address, a grievance contact and any fee.
+## Before going public
+- The site does not collect or handle money. Make sure families and visitors understand that.
+- Set up your own email service (SMTP) in Supabase so sign-up emails arrive.
+- Have a lawyer review the terms (`#/terms`) and add your legal name, address and a complaints contact.
+- Have native speakers check the Hindi and Telugu text in `app.js`. The terms and safety pages are English only.
 - Read reports often, and act quickly on them.

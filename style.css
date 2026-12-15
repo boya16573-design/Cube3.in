@@ -44,3 +44,4 @@ button.small{font-size:13px;padding:2px 10px}
 a[aria-disabled]{opacity:.5;cursor:default}
 footer{border-top:1px solid var(--line);padding:20px 16px;text-align:center;color:var(--mu);font-size:14px}
 @media(max-width:760px){.two{grid-template-columns:1fr}}
+#lang{width:auto;padding:6px 8px}
