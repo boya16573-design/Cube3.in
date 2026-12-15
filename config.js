@@ -3,5 +3,5 @@
 window.CARE_CONFIG = {
   supabaseUrl: "https://zxktslnnjzwvnxubporn.supabase.co",
   supabaseAnonKey: "sb_publishable_qmsdzJQNhwH0fKrIMc0dsA_RgGUZZ5x",
-  contactEmail: "boya16573@gmail.com"
+  contactEmail: "cube369369@gmail.com"
 };
