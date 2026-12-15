@@ -3,5 +3,7 @@
 window.CARE_CONFIG = {
   supabaseUrl: "https://zxktslnnjzwvnxubporn.supabase.co",
   supabaseAnonKey: "sb_publishable_qmsdzJQNhwH0fKrIMc0dsA_RgGUZZ5x",
+  // Cloudflare Turnstile SITE key (public). Leave empty until the widget is created.
+  turnstileSiteKey: "",
   contactEmail: "cube369369@gmail.com"
 };

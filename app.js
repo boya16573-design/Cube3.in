@@ -208,7 +208,7 @@ async function detail(id) {
   const whatsapp = h("a", {class:"btn alt", target:"_blank", rel:"noopener noreferrer",
     href:"https://wa.me/?text=" + encodeURIComponent(c.title + " " + location.href)}, "WhatsApp");
   const report = LIVE && c.status === "approved" ? h("details", null, h("summary", null, t("Report this campaign")),
-    form(async (f, _, msg) => {
+    !user ? h("p", null, h("a", {href:"#/login"}, t("Log in")), " to report a campaign. This helps us stop abuse.") : form(async (f, _, msg) => {
       check(await sb.from("med_reports").insert({campaign_id:c.id, reason:f.reason.value.trim()}));
       f.reset(); msg.textContent = "Thank you. We will look into it.";
     }, field("What looks wrong?", h("textarea", {name:"reason", required:true, minlength:10, maxlength:1000})),
@@ -224,21 +224,48 @@ async function detail(id) {
       h("p", {class:"warn"}, t("Never send money to anyone who asks in a message. This site does not collect money."))))];
 }
 
+// Cloudflare Turnstile. Active only when config.js has a site key; Supabase checks the token.
+function captchaBox() {
+  if (!CFG.turnstileSiteKey) return null;
+  const box = h("div", {class:"captcha"});
+  if (!window.turnstile && !document.getElementById("ts-script"))
+    document.head.append(h("script", {id:"ts-script", src:"https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit", async:true, defer:true}));
+  let tries = 0;
+  const wait = setInterval(() => {
+    if (++tries > 100) return clearInterval(wait);
+    if (!window.turnstile || !box.isConnected) return;
+    clearInterval(wait);
+    box.dataset.wid = window.turnstile.render(box, {sitekey:CFG.turnstileSiteKey,
+      callback: tok => { box.dataset.token = tok; },
+      "expired-callback": () => { box.dataset.token = ""; },
+      "error-callback": () => { box.dataset.token = ""; }});
+  }, 100);
+  return box;
+}
+function resetCaptcha(box) {
+  if (!box || !window.turnstile || !box.dataset.wid) return;
+  box.dataset.token = ""; window.turnstile.reset(box.dataset.wid);
+}
+
 function login() {
   if (!LIVE) return [needLive()];
   if (user) return [h("h1", null, "Your account"), h("p", null, user.email),
     h("button", {type:"button", onclick: async () => { await sb.auth.signOut(); location.hash = "#/"; }}, "Log out")];
-  return [h("h1", null, "Log in or sign up"), form(async (f, btn, msg) => {
+  const captcha = captchaBox();
+  return [h("h1", null, "Log in or sign up"), form(async (f, btn, msg) => { try {
     const cred = {email:f.email.value.trim(), password:f.password.value};
+    const captchaToken = captcha ? captcha.dataset.token : undefined;
+    if (captcha && !captchaToken) throw new Error("Please complete the security check first.");
     if (btn.value === "up" && !f.terms.checked) throw new Error("Tick the box to accept the terms before signing up.");
     if (btn.value === "up") {
-      const data = check(await sb.auth.signUp({...cred, options:{emailRedirectTo: location.origin + location.pathname}}));
-      if (!data.session) { msg.textContent = "Check your email to confirm your account, then log in."; return; }
-    } else check(await sb.auth.signInWithPassword(cred));
+      const data = check(await sb.auth.signUp({...cred, options:{emailRedirectTo: location.origin + location.pathname, captchaToken}}));
+      if (!data.session) { resetCaptcha(captcha); msg.textContent = "Check your email to confirm your account, then log in."; return; }
+    } else check(await sb.auth.signInWithPassword({...cred, options:{captchaToken}}));
     location.hash = "#/my";
-  }, field("Email", h("input", {name:"email", type:"email", required:true, autocomplete:"email"})),
+  } catch (e) { resetCaptcha(captcha); throw e; } }, field("Email", h("input", {name:"email", type:"email", required:true, autocomplete:"email"})),
     field("Password", h("input", {name:"password", type:"password", required:true, minlength:8, autocomplete:"current-password"}), "at least 8 characters"),
     h("label", {class:"check"}, h("input", {type:"checkbox", name:"terms"}), h("span", null, "I accept the ", h("a", {href:"#/terms", target:"_blank"}, "terms and privacy notice"), " (needed to sign up).")),
+    captcha,
     h("div", {class:"row"}, h("button", {value:"in"}, "Log in"), h("button", {value:"up", class:"alt"}, "Sign up")))];
 }
 
