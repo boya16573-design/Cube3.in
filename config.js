@@ -1,7 +1,7 @@
-// Supabase > Project Settings > API. The anon (public) key is safe to publish.
-// NEVER put the service_role key here. Leave both empty to see the preview mode.
+// Supabase > Connect. The publishable key is designed to be public.
+// NEVER put a secret key or the service_role key here.
 window.CARE_CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  supabaseUrl: "https://zxktslnnjzwvnxubporn.supabase.co",
+  supabaseAnonKey: "sb_publishable_qmsdzJQNhwH0fKrIMc0dsA_RgGUZZ5x",
   contactEmail: ""
 };
