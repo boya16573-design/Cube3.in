@@ -130,9 +130,17 @@ async function home() {
       [h("div", {class:"empty"}, list.length ? t("No campaigns match your search.") : t("No campaigns yet. Yours can be the first."))]));
   };
   q.addEventListener("input", draw); cat.addEventListener("change", draw); draw();
-  return [h("h1", null, t("Help someone get the treatment they need")),
-    h("p", {class:"lead"}, t("Families share their medical needs, we check the documents, and people anywhere in the world can help.")),
-    h("div", {class:"row"}, h("a", {class:"btn", href:"#/start"}, t("Start a campaign")), h("a", {class:"btn alt", href:"#/safety"}, t("How we check campaigns"))),
+  const step = (n, title, text) => h("div", {class:"step"}, h("span", {class:"num"}, n), h("h3", null, title), h("p", null, text));
+  return [h("section", {class:"hero"},
+      h("span", {class:"eyebrow"}, "Verified medical stories"),
+      h("h1", null, t("Help someone get the treatment they need")),
+      h("p", {class:"lead"}, t("Families share their medical needs, we check the documents, and people anywhere in the world can help.")),
+      h("div", {class:"row"}, h("a", {class:"btn", href:"#/start"}, t("Start a campaign")), h("a", {class:"btn alt", href:"#/safety"}, t("How we check campaigns"))),
+      h("ul", {class:"chips"}, ["Hospital confirmed", "Family identity checked", "We never handle your money"].map(x => h("li", null, x)))),
+    h("section", {class:"steps"},
+      step("1", "Share the need", "A family tells the patient's story and uploads a doctor's letter and cost estimate."),
+      step("2", "We verify it", "A reviewer phones the hospital and checks the family's identity before anything goes live."),
+      step("3", "People show up", "Supporters read, share the story and send messages. Families post progress updates.")),
     h("div", {class:"filters"}, q, cat), grid];
 }
 
